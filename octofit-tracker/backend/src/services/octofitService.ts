@@ -2,6 +2,7 @@ import { Types } from 'mongoose';
 import { Activity, Team, User, Workout } from '../models/index.js';
 
 const OBJECT_ID_PATTERN = /^[0-9a-fA-F]{24}$/;
+// One point per minute keeps leaderboard totals easy to reason about.
 const POINTS_PER_MINUTE = 1;
 const RECENT_ACTIVITY_LIMIT = 5;
 
