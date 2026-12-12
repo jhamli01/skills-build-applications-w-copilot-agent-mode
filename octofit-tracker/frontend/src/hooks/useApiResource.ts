@@ -1,28 +1,28 @@
 import { useEffect, useState } from 'react';
-import { getJson } from '../api/client.js';
 
 export type ResourceState<T> =
   | { status: 'loading' }
   | { status: 'error'; message: string }
   | { status: 'success'; data: T };
 
-export function useApiResource<T>(path: string): ResourceState<T> {
-  const [result, setResult] = useState<{ path: string; state: ResourceState<T> }>();
+// `load` must be referentially stable (module-level or memoized); a new function starts a new request.
+export function useApiResource<T>(load: () => Promise<T>): ResourceState<T> {
+  const [result, setResult] = useState<{ load: () => Promise<T>; state: ResourceState<T> }>();
 
   useEffect(() => {
     let cancelled = false;
-    getJson<T>(path)
-      .then((data) => !cancelled && setResult({ path, state: { status: 'success', data } }))
+    load()
+      .then((data) => !cancelled && setResult({ load, state: { status: 'success', data } }))
       .catch((error: unknown) => {
         if (cancelled) return;
         const message = error instanceof Error ? error.message : 'Unknown error';
-        setResult({ path, state: { status: 'error', message } });
+        setResult({ load, state: { status: 'error', message } });
       });
     return () => {
       cancelled = true;
     };
-  }, [path]);
+  }, [load]);
 
-  // A result for a previous path is stale, so show loading until the new request settles.
-  return result?.path === path ? result.state : { status: 'loading' };
+  // A result for a previous loader is stale, so show loading until the new request settles.
+  return result?.load === load ? result.state : { status: 'loading' };
 }

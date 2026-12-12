@@ -1,16 +1,22 @@
-import { useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent } from 'react';
+import { getJson } from '../api/client.js';
 import { useApiResource } from '../hooks/useApiResource.js';
 import { CapabilityCard } from './CapabilityCard.js';
 import { ResourceView } from './ResourceView.js';
 
 type Suggestion = { _id?: string; title: string; focus?: string; minutes?: number; difficulty?: string; reason?: string };
+type SuggestionsResponse = { suggestions: Suggestion[] };
 
 const DEFAULT_EMAIL = 'mona@example.com';
 
 export default function Workouts() {
   const [draft, setDraft] = useState(DEFAULT_EMAIL);
   const [email, setEmail] = useState(DEFAULT_EMAIL);
-  const state = useApiResource<{ suggestions: Suggestion[] }>(`/api/workouts/suggestions/${encodeURIComponent(email)}`);
+  const loadSuggestions = useCallback(
+    () => getJson<SuggestionsResponse>(`/api/workouts/suggestions/${encodeURIComponent(email)}`),
+    [email],
+  );
+  const state = useApiResource(loadSuggestions);
 
   function submit(event: FormEvent) {
     event.preventDefault();

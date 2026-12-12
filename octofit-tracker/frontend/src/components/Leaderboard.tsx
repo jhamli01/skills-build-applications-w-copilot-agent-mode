@@ -1,11 +1,15 @@
+import { getJson } from '../api/client.js';
 import { useApiResource } from '../hooks/useApiResource.js';
 import { CapabilityCard } from './CapabilityCard.js';
 import { ResourceView } from './ResourceView.js';
 
 type Entry = { teamName: string; totalPoints: number; rank: number };
+type LeaderboardResponse = { leaderboard: Entry[] };
+
+const loadLeaderboard = () => getJson<LeaderboardResponse>('/api/leaderboard');
 
 export default function Leaderboard() {
-  const state = useApiResource<{ leaderboard: Entry[] }>('/api/leaderboard');
+  const state = useApiResource(loadLeaderboard);
   return (
     <CapabilityCard title="Leaderboard" description="Compare team point totals.">
       <ResourceView state={state} label="leaderboard" emptyMessage="No leaderboard scores yet." isEmpty={(data) => data.leaderboard.length === 0}>
